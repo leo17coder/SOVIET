@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1A1A1A">
+<title>SOVET: Council Kit</title>
+<link rel="icon" href="data:,">
+<script>
+  // Load the display font only when online, so an offline start makes no failed request.
+  (function () {
+    try {
+      if (navigator.onLine === false) return;
+      var l = document.createElement('link');
+      l.rel = 'stylesheet';
+      l.href = 'https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap';
+      document.head.appendChild(l);
+    } catch (e) { /* system fallbacks apply */ }
+  })();
+</script>
+<style>
+  :root {
+    --paper: #F2EBDD;
+    --paper-2: #E7DDCA;
+    --ink: #1A1A1A;
+    --brick: #B23A2B;
+    --brick-dark: #8E2B1F;
+    --slate: #3F4E5C;
+    --slate-light: #C7CDD1;
+    --cream-on-ink: #F2EBDD;
+    --muted: #4A4A4A;
+    --display: "Oswald", "Bebas Neue", "Roboto Condensed", "Arial Narrow", "Helvetica Neue Condensed", "Liberation Sans Narrow", "Nimbus Sans Narrow", "DejaVu Sans Condensed", sans-serif-condensed, Impact, sans-serif;
+    --body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --tabbar-h: 64px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 16px/1.45 var(--body);
+    overflow-x: hidden;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--brick); outline-offset: 2px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* ---------- Header ---------- */
+  .top {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--ink); color: var(--cream-on-ink);
+    overflow: hidden;
+  }
+  .top-inner {
+    position: relative; max-width: 640px; margin: 0 auto;
+    display: flex; align-items: center; gap: 8px;
+    min-height: 60px; padding: 6px 8px 6px 16px;
+  }
+  .top::before {
+    /* the diagonal bar */
+    content: ""; position: absolute; top: -20px; bottom: -20px; right: 48px; width: 34px;
+    background: var(--brick); transform: skewX(-24deg);
+  }
+  .top::after {
+    content: ""; position: absolute; top: -20px; bottom: -20px; right: 92px; width: 8px;
+    background: var(--cream-on-ink); transform: skewX(-24deg); opacity: .9;
+  }
+  .brand { flex: 1; min-width: 0; position: relative; z-index: 1; }
+  .brand-kit { font: 600 12px/1 var(--display); letter-spacing: .14em; text-transform: uppercase; color: #E9A99F; }
+  .brand-name {
+    font: 700 22px/1.1 var(--display); text-transform: uppercase; letter-spacing: .02em;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
+    max-width: calc(100% - 64px);
+  }
+  .about-btn {
+    position: relative; z-index: 1; min-width: 44px; min-height: 44px;
+    background: var(--cream-on-ink); color: var(--ink); border: 0;
+    font: 700 20px/1 var(--display); cursor: pointer;
+  }
+
+  .quorum {
+    max-width: 640px; margin: 0 auto;
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 16px; font-weight: 600; font-size: 15px;
+    border-bottom: 3px solid var(--ink);
+  }
+  .quorum-wrap.met { background: var(--slate); color: #fff; }
+  .quorum-wrap.not { background: var(--brick); color: #fff; }
+  .quorum-mark { width: 14px; height: 14px; flex: none; background: currentColor; }
+  .quorum-wrap.met .quorum-mark { border-radius: 50%; }
+  .quorum-wrap.not .quorum-mark { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+  .storage-note { background: var(--paper-2); font-size: 14px; padding: 8px 16px; border-bottom: 2px solid var(--ink); }
+
+  main { max-width: 640px; margin: 0 auto; padding: 18px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bottom)); }
+
+  /* ---------- Type ---------- */
+  h2.screen {
+    font: 700 40px/1 var(--display); text-transform: uppercase; letter-spacing: .01em;
+    margin: 4px 0 18px; position: relative; padding-bottom: 12px;
+  }
+  h2.screen::after {
+    content: ""; position: absolute; left: 0; bottom: 0; height: 8px; width: 120px;
+    background: var(--brick); clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  }
+  h3 { font: 600 20px/1.15 var(--display); text-transform: uppercase; letter-spacing: .02em; margin: 26px 0 10px; }
+  .hint { color: var(--muted); font-size: 14px; margin: 6px 0; }
+  .lead { margin: 0 0 14px; }
+
+  /* ---------- Controls ---------- */
+  .btn {
+    min-height: 44px; min-width: 44px; padding: 8px 16px;
+    border: 2px solid var(--ink); background: transparent; color: var(--ink);
+    font: 600 16px/1.1 var(--display); text-transform: uppercase; letter-spacing: .05em;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    touch-action: manipulation;
+  }
+  .btn:active:not(:disabled) { transform: translate(1px, 1px); }
+  .btn.primary { background: var(--brick); border-color: var(--brick); color: #fff; }
+  .btn.dark { background: var(--ink); color: var(--cream-on-ink); }
+  .btn.slate { background: var(--slate); border-color: var(--slate); color: #fff; }
+  .btn.small { min-height: 44px; padding: 6px 10px; font-size: 14px; }
+  .btn.wide { width: 100%; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.icon { padding: 0; width: 44px; font-size: 18px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .row > .grow { flex: 1 1 140px; min-width: 0; }
+  label.field { display: block; margin: 12px 0 4px; font-weight: 600; font-size: 15px; }
+  input[type=text], input[type=number], select, textarea {
+    width: 100%; min-height: 44px; padding: 9px 11px;
+    background: #FBF7EF; border: 2px solid var(--ink); border-radius: 0;
+  }
+  textarea { min-height: 88px; resize: vertical; line-height: 1.4; }
+  select { appearance: none; -webkit-appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%);
+    background-position: calc(100% - 18px) 50%, calc(100% - 12px) 50%; background-size: 6px 6px; background-repeat: no-repeat; padding-right: 32px; }
+
+  .seg { display: flex; border: 2px solid var(--ink); }
+  .seg button {
+    flex: 1; min-height: 44px; border: 0; background: transparent; cursor: pointer;
+    font: 600 15px/1 var(--display); text-transform: uppercase; letter-spacing: .04em; padding: 0 6px;
+  }
+  .seg button + button { border-left: 2px solid var(--ink); }
+  .seg button[aria-pressed=true] { background: var(--ink); color: var(--cream-on-ink); }
+  .seg button:disabled { opacity: .45; cursor: not-allowed; }
+
+  /* ---------- Lists ---------- */
+  .list { list-style: none; margin: 0; padding: 0; border-top: 3px solid var(--ink); }
+  .list > li { border-bottom: 2px solid var(--ink); }
+  .member { display: flex; align-items: center; gap: 8px; padding: 8px 0; }
+  .member input[type=text] { flex: 1; min-width: 0; border-color: transparent; background: transparent; padding-left: 4px; }
+  .member input[type=text]:focus { border-color: var(--ink); background: #FBF7EF; }
+  .presence {
+    min-height: 44px; min-width: 92px; border: 2px solid var(--ink); background: transparent; cursor: pointer;
+    font: 600 14px/1 var(--display); text-transform: uppercase; letter-spacing: .05em;
+  }
+  .presence[aria-pressed=true] { background: var(--slate); border-color: var(--slate); color: #fff; }
+  .member.absent input { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+
+  .empty { border: 2px dashed var(--ink); padding: 18px 16px; margin: 8px 0 14px; }
+  .empty p { margin: 0 0 12px; }
+
+  /* Agenda */
+  .item { position: relative; }
+  .item-head { display: flex; align-items: stretch; gap: 0; }
+  .item-select {
+    flex: 1; min-width: 0; text-align: left; background: transparent; border: 0; cursor: pointer;
+    padding: 12px 8px 12px 14px; min-height: 56px; display: flex; flex-direction: column; justify-content: center; gap: 3px;
+  }
+  .item-title { font-weight: 700; font-size: 17px; overflow-wrap: anywhere; }
+  .item-meta { display: flex; gap: 8px; align-items: center; font-size: 13px; }
+  .status { font: 600 12px/1 var(--display); letter-spacing: .08em; text-transform: uppercase; padding: 4px 7px; border: 2px solid var(--ink); }
+  .status.Discussed { background: var(--slate); border-color: var(--slate); color: #fff; }
+  .status.Deferred { background: transparent; border-style: dashed; }
+  .item.current { background: #FBF7EF; }
+  .item.current::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 8px; background: var(--brick); }
+  .item.current .item-select { padding-left: 20px; }
+  .current-tag { color: var(--brick); font-weight: 700; }
+  .item-order { display: flex; flex-direction: column; justify-content: center; }
+  .item-order .btn { border: 0; width: 44px; min-height: 44px; font-size: 18px; }
+  .item-body { padding: 4px 12px 16px 20px; }
+
+  /* Floor */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    min-height: 44px; padding: 8px 12px; border: 2px solid var(--ink); background: #FBF7EF; cursor: pointer;
+    font-weight: 600; max-width: 100%; overflow-wrap: anywhere; text-align: left;
+  }
+  .chip[aria-pressed=true] { background: var(--ink); color: var(--cream-on-ink); }
+  .speaker {
+    border: 3px solid var(--ink); margin: 6px 0 14px; position: relative; overflow: hidden; background: #FBF7EF;
+  }
+  .speaker-label { font-size: 14px; padding: 10px 14px 0; color: var(--muted); }
+  .speaker-name { font: 700 34px/1.05 var(--display); text-transform: uppercase; padding: 2px 14px 12px; overflow-wrap: anywhere; }
+  .timer { display: flex; align-items: baseline; gap: 10px; padding: 0 14px 12px; }
+  .timer-num { font: 700 56px/1 var(--display); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+  .timer-bar { height: 14px; background: var(--paper-2); border-top: 2px solid var(--ink); }
+  .timer-fill { height: 100%; background: var(--slate); width: 100%; transition: width .25s linear; }
+  .speaker.over { background: var(--brick); color: #fff; border-color: var(--brick-dark); }
+  .speaker.over .speaker-label, .speaker.over .hint { color: #fff; }
+  .speaker.over #timerOf { font: 600 20px/1 var(--display); text-transform: uppercase; letter-spacing: .06em; }
+  .speaker.over .timer-fill { background: var(--ink); }
+  .queue-list li { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
+  .queue-pos { font: 700 22px/1 var(--display); width: 32px; text-align: center; color: var(--brick); }
+  .queue-name { flex: 1; font-weight: 600; overflow-wrap: anywhere; }
+
+  /* Motions */
+  .motion { border: 3px solid var(--ink); margin: 0 0 18px; background: #FBF7EF; }
+  .motion-head { background: var(--ink); color: var(--cream-on-ink); padding: 8px 12px; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  .motion-head span { font: 600 15px/1.1 var(--display); letter-spacing: .06em; text-transform: uppercase; }
+  .motion-body { padding: 12px; }
+  .motion-text { font-size: 18px; font-weight: 700; margin: 0 0 6px; overflow-wrap: anywhere; }
+  .motion-by { font-size: 14px; color: var(--muted); margin: 0 0 10px; }
+  .rule-text { font-size: 14px; border-left: 6px solid var(--slate); padding: 4px 0 4px 10px; margin: 8px 0 12px; }
+  .tally { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 10px 0; }
+  .tally-row { display: grid; grid-template-columns: 1fr 44px 56px 44px; align-items: center; gap: 6px; }
+  .tally-row .lbl { font: 600 18px/1 var(--display); text-transform: uppercase; letter-spacing: .04em; }
+  .tally-row .num { font: 700 30px/1 var(--display); text-align: center; font-variant-numeric: tabular-nums; }
+  .roll li { padding: 8px 0; }
+  .roll .who { font-weight: 600; margin-bottom: 6px; overflow-wrap: anywhere; }
+  .roll .seg button { font-size: 14px; }
+  .roll .seg button[aria-pressed=true].v-yes { background: var(--slate); }
+  .roll .seg button[aria-pressed=true].v-no { background: var(--brick); }
+  .counts-line { font-size: 15px; margin: 8px 0; font-weight: 600; }
+  .blocked { background: var(--brick); color: #fff; padding: 12px; margin: 10px 0; font-weight: 600; }
+  .blocked p { margin: 0 0 4px; }
+  .result { display: flex; align-items: center; gap: 14px; margin: 14px 0 6px; flex-wrap: wrap; }
+  .stamp {
+    display: inline-block; font: 700 40px/1 var(--display); letter-spacing: .1em; text-transform: uppercase;
+    padding: 8px 14px 6px; border: 5px solid currentColor; box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 4px currentColor;
+    transform: rotate(-6deg); margin: 8px 6px;
+  }
+  .stamp.carried { color: var(--brick); }
+  .stamp.failed { color: var(--slate); }
+  .stamp.live { font-size: 26px; border-width: 3px; border-style: dashed; box-shadow: none; transform: rotate(-3deg); opacity: .85; }
+  .stamp.fresh { animation: stampdown .32s cubic-bezier(.2,1.4,.4,1) both; }
+  @keyframes stampdown { from { transform: rotate(-6deg) scale(1.9); opacity: 0; } to { transform: rotate(-6deg) scale(1); opacity: 1; } }
+  .result-note { font-size: 14px; flex: 1 1 140px; }
+  .others-note { font-size: 14px; color: var(--muted); }
+  .warn { color: var(--brick); font-weight: 600; font-size: 14px; margin: 4px 0; }
+
+  /* Minutes */
+  pre.minutes, textarea.minutes {
+    white-space: pre-wrap; overflow-wrap: anywhere; font: 13.5px/1.5 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    background: #FBF7EF; border: 3px solid var(--ink); padding: 12px; margin: 12px 0; max-width: 100%;
+  }
+  textarea.minutes { width: 100%; min-height: 360px; }
+  .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .status-msg { min-height: 22px; font-weight: 600; font-size: 14px; margin: 6px 0; }
+  .archive li { padding: 6px 0; }
+  .archive details summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; list-style: none; }
+  .archive details summary::before { content: "+"; font: 700 20px/1 var(--display); width: 28px; color: var(--brick); }
+  .archive details[open] summary::before { content: "\2212"; }
+
+  /* ---------- Tab bar ---------- */
+  nav.tabs {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    background: var(--ink); padding-bottom: env(safe-area-inset-bottom);
+    border-top: 4px solid var(--brick);
+  }
+  nav.tabs .inner { max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); }
+  nav.tabs button {
+    min-height: var(--tabbar-h); border: 0; background: transparent; color: #CFC7B7; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    font: 600 13px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; padding: 0 2px; position: relative;
+  }
+  nav.tabs button[aria-selected=true] { color: #fff; background: var(--brick); clip-path: polygon(0 8px, 100% 0, 100% 100%, 0 100%); }
+  .glyph { width: 16px; height: 16px; background: currentColor; display: block; }
+  .g-council { border-radius: 50%; }
+  .g-agenda { height: 14px; clip-path: polygon(0 0, 100% 0, 100% 20%, 0 20%, 0 40%, 100% 40%, 100% 60%, 0 60%, 0 80%, 100% 80%, 100% 100%, 0 100%); }
+  .g-floor { clip-path: polygon(0 100%, 50% 0, 100% 100%); }
+  .g-motions { transform: rotate(45deg) scale(.85); }
+  .g-minutes { clip-path: polygon(0 0, 70% 0, 100% 30%, 100% 100%, 0 100%); }
+
+  /* ---------- About sheet ---------- */
+  .sheet-back { position: fixed; inset: 0; background: rgba(26,26,26,.55); z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
+  .sheet { background: var(--paper); width: 100%; max-width: 640px; border-top: 8px solid var(--brick); padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); }
+  .sheet h2 { font: 700 26px/1 var(--display); text-transform: uppercase; margin: 0 0 12px; }
+  .sheet p { margin: 0 0 16px; font-size: 17px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    .btn:active:not(:disabled) { transform: none; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <div class="brand-kit">SOVET: Council Kit</div>
+      <div class="brand-name" id="hdrName">Council</div>
+    </div>
+    <button class="about-btn" id="aboutBtn" type="button" aria-haspopup="dialog" aria-label="About SOVET">?</button>
+  </div>
+</header>
+<div id="quorumWrap" class="quorum-wrap" role="status" aria-live="polite"></div>
+<div id="storageNote" class="storage-note" hidden>Saving isn't available on this device. Your meeting stays in this tab until you close it.</div>
+<main id="main"></main>
+<nav class="tabs" aria-label="Screens">
+  <div class="inner" role="tablist" id="tabs"></div>
+</nav>
+<div id="sheet" hidden></div>
+
+<script>
+// =====================================================================
+// === PURE LOGIC START ===
+// Pure functions: no DOM, no storage. Copied verbatim into logic_test.mjs.
+const RULES = {
+  simple: {
+    label: 'Simple majority',
+    wording: 'Carried if Yes is more than No. Abstentions are ignored. A tie fails.'
+  },
+  absolute: {
+    label: 'Absolute majority',
+    wording: 'Carried if Yes is more than half of the members present.'
+  },
+  twothirds: {
+    label: 'Two-thirds',
+    wording: 'Carried if Yes is at least two-thirds of Yes plus No, and at least one Yes or No vote is cast.'
+  },
+  consensus: {
+    label: 'Consensus',
+    wording: 'Carried if there are no No votes and at least one Yes. Abstain counts as "stand aside".'
+  }
+};
+
+function toCount(n) {
+  const v = Math.floor(Number(n));
+  return Number.isFinite(v) && v > 0 ? v : 0;
+}
+
+// Default quorum: present >= floor(members/2)+1. Custom: present >= custom number.
+function quorumNeeded(memberCount, mode, custom) {
+  if (mode === 'custom') return toCount(custom);
+  return Math.floor(toCount(memberCount) / 2) + 1;
+}
+
+function isQuorumMet(presentCount, memberCount, mode, custom) {
+  return toCount(presentCount) >= quorumNeeded(memberCount, mode, custom);
+}
+
+function voteTotal(votes) {
+  return toCount(votes.yes) + toCount(votes.no) + toCount(votes.abstain);
+}
+
+// Returns true if the motion is carried under the given rule.
+function decideMotion(rule, votes, presentCount) {
+  const yes = toCount(votes.yes);
+  const no = toCount(votes.no);
+  const present = toCount(presentCount);
+  switch (rule) {
+    case 'simple': return yes > no;
+    case 'absolute': return 2 * yes > present;
+    case 'twothirds': return (yes + no) > 0 && 3 * yes >= 2 * (yes + no);
+    case 'consensus': return no === 0 && yes >= 1;
+    default: return false;
+  }
+}
+
+function canAddVote(votes, presentCount) {
+  return voteTotal(votes) < toCount(presentCount);
+}
+
+// Apply a +1/-1 change to one counter, respecting the cap. Returns a new object.
+function applyTallyChange(votes, key, delta, presentCount) {
+  const next = { yes: toCount(votes.yes), no: toCount(votes.no), abstain: toCount(votes.abstain) };
+  if (!(key in next)) return next;
+  if (delta > 0) {
+    if (!canAddVote(next, presentCount)) return next;
+    next[key] += 1;
+  } else if (delta < 0) {
+    if (next[key] > 0) next[key] -= 1;
+  }
+  return next;
+}
+
+// Trim counts so the total never exceeds present (abstain first, then yes, then no).
+// Yes is trimmed before No so that trimming can never turn a failing count into a carried one.
+function clampVotes(votes, presentCount) {
+  const next = { yes: toCount(votes.yes), no: toCount(votes.no), abstain: toCount(votes.abstain) };
+  let over = voteTotal(next) - toCount(presentCount);
+  for (const k of ['abstain', 'yes', 'no']) {
+    if (over <= 0) break;
+    const cut = Math.min(next[k], over);
+    next[k] -= cut;
+    over -= cut;
+  }
+  return next;
+}
+
+// Count roll-call votes, only for members who are currently present.
+function tallyRollCall(roll, presentIds) {
+  const out = { yes: 0, no: 0, abstain: 0 };
+  const seen = new Set();
+  for (const id of presentIds) {
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const v = roll ? roll[id] : undefined;
+    if (v === 'yes' || v === 'no' || v === 'abstain') out[v] += 1;
+  }
+  return out;
+}
+// === PURE LOGIC END ===
+// =====================================================================
+
+(function () {
+  'use strict';
+
+  const STORE_KEY = 'sovet.state.v1';
+  const TABS = [
+    { id: 'council', label: 'Council' },
+    { id: 'agenda', label: 'Agenda' },
+    { id: 'floor', label: 'Floor' },
+    { id: 'motions', label: 'Motions' },
+    { id: 'minutes', label: 'Minutes' }
+  ];
+  const STATUSES = ['Open', 'Discussed', 'Deferred'];
+  const TIMER_OPTIONS = [0, 1, 2, 3, 5];
+
+  let storageOk = true;
+  let freshStampId = null;
+  let confirmNewMeeting = false;
+  let minutesMsg = '';
+  let editingItemTitle = null;
+
+  // ---------- Utilities ----------
+  function uid() { return Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4); }
+
+  // Safe element builder: text is always set via text nodes, never innerHTML.
+  function h(tag, props, ...kids) {
+    const el = document.createElement(tag);
+    if (props) {
+      for (const k in props) {
+        const v = props[k];
+        if (v === undefined || v === null || v === false) continue;
+        if (k === 'class') el.className = v;
+        else if (k === 'text') el.textContent = v;
+        else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
+        else if (k === 'value') el.value = v;
+        else if (k === 'checked' || k === 'disabled' || k === 'selected' || k === 'hidden') el[k] = !!v;
+        else el.setAttribute(k, v === true ? '' : String(v));
+      }
+    }
+    for (const kid of kids.flat(Infinity)) {
+      if (kid === null || kid === undefined || kid === false) continue;
+      el.appendChild(typeof kid === 'string' || typeof kid === 'number' ? document.createTextNode(String(kid)) : kid);
+    }
+    return el;
+  }
+
+  function fmtDate(iso) {
+    const d = new Date(iso);
+    if (isNaN(d)) return '';
+    try { return d.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }); }
+    catch (e) { return d.toDateString(); }
+  }
+  function toLocalInput(iso) {
+    const d = new Date(iso);
+    if (isNaN(d)) return '';
+    const p = (n) => String(n).padStart(2, '0');
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function fmtTime(iso) {
+    const d = new Date(iso);
+    if (isNaN(d)) return '';
+    const p = (n) => String(n).padStart(2, '0');
+    return p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  // ---------- State ----------
+  function defaultState() {
+    return {
+      v: 1,
+      tab: 'council',
+      council: { name: '', members: [], quorumMode: 'majority', quorumCustom: 1 },
+      meetingStart: new Date().toISOString(),
+      agenda: [],
+      currentItemId: null,
+      floor: { queue: [], speakerId: null, speakerStartedAt: null, timerMin: 0 },
+      motions: [],
+      archive: []
+    };
+  }
+
+  function sanitize(raw) {
+    const d = defaultState();
+    if (!raw || typeof raw !== 'object') return d;
+    const s = Object.assign(d, raw);
+    s.council = Object.assign(defaultState().council, raw.council || {});
+    if (!Array.isArray(s.council.members)) s.council.members = [];
+    s.council.members = s.council.members.filter(m => m && typeof m.id === 'string').map(m => ({ id: m.id, name: String(m.name || ''), present: !!m.present }));
+    if (!Array.isArray(s.agenda)) s.agenda = [];
+    s.agenda = s.agenda.filter(a => a && typeof a.id === 'string').map(a => ({ id: a.id, title: String(a.title || ''), status: STATUSES.includes(a.status) ? a.status : 'Open', notes: String(a.notes || '') }));
+    s.floor = Object.assign(defaultState().floor, raw.floor || {});
+    if (!Array.isArray(s.floor.queue)) s.floor.queue = [];
+    if (!TIMER_OPTIONS.includes(s.floor.timerMin)) s.floor.timerMin = 0;
+    if (!Array.isArray(s.motions)) s.motions = [];
+    s.motions = s.motions.filter(m => m && typeof m.id === 'string').map(m => Object.assign({ tally: { yes: 0, no: 0, abstain: 0 }, roll: {}, mode: 'tally', rule: 'simple', closed: false }, m));
+    s.motions.forEach(m => {
+      if (!Object.prototype.hasOwnProperty.call(RULES, m.rule)) m.rule = 'simple';
+      if (m.mode !== 'roll') m.mode = 'tally';
+      if (!m.tally || typeof m.tally !== 'object') m.tally = { yes: 0, no: 0, abstain: 0 };
+      if (!m.roll || typeof m.roll !== 'object') m.roll = {};
+      if (m.closed && (!m.final || !m.final.votes)) { m.closed = false; m.final = null; }
+    });
+    if (s.council.quorumMode !== 'custom') s.council.quorumMode = 'majority';
+    s.council.quorumCustom = Math.max(1, Math.min(25, toCount(s.council.quorumCustom) || 1));
+    if (!Array.isArray(s.archive)) s.archive = [];
+    s.archive = s.archive.filter(a => a && typeof a.text === 'string').slice(0, 10);
+    if (!TABS.some(t => t.id === s.tab)) s.tab = 'council';
+    return s;
+  }
+
+  function load() {
+    try {
+      const raw = window.localStorage.getItem(STORE_KEY);
+      if (!raw) return defaultState();
+      return sanitize(JSON.parse(raw));
+    } catch (e) {
+      storageOk = false;
+      return defaultState();
+    }
+  }
+
+  function save() {
+    try {
+      window.localStorage.setItem(STORE_KEY, JSON.stringify(state));
+      storageOk = true;
+    } catch (e) {
+      storageOk = false;
+    }
+    const note = document.getElementById('storageNote');
+    if (note) note.hidden = storageOk;
+  }
+
+  let state = load();
+
+  // ---------- Derived ----------
+  const members = () => state.council.members;
+  const presentMembers = () => members().filter(m => m.present);
+  const presentIds = () => presentMembers().map(m => m.id);
+  const memberById = (id) => members().find(m => m.id === id);
+  const memberName = (id, fallback) => { const m = memberById(id); return m ? (m.name || 'Unnamed member') : (fallback || 'Former member'); };
+  function quorumInfo() {
+    const total = members().length;
+    const present = presentMembers().length;
+    const needed = quorumNeeded(total, state.council.quorumMode, state.council.quorumCustom);
+    return { total, present, needed, met: isQuorumMet(present, total, state.council.quorumMode, state.council.quorumCustom) };
+  }
+  function quorumText(q) {
+    return q.met
+      ? 'Quorum met: ' + q.present + ' of ' + q.total + ' present (needs ' + q.needed + ')'
+      : 'Quorum NOT met: ' + q.present + ' of ' + q.total + ' present (needs ' + q.needed + ')';
+  }
+  const currentItem = () => state.agenda.find(a => a.id === state.currentItemId) || null;
+
+  function motionVotes(m) {
+    if (m.closed && m.final) return m.final.votes;
+    return m.mode === 'roll' ? tallyRollCall(m.roll, presentIds()) : m.tally;
+  }
+  function motionPresent(m) {
+    return m.closed && m.final ? m.final.present : presentMembers().length;
+  }
+  function motionCarried(m) { return decideMotion(m.rule, motionVotes(m), motionPresent(m)); }
+
+  // Keep open tally counts within the number present.
+  function enforceCaps() {
+    const p = presentMembers().length;
+    for (const m of state.motions) {
+      if (!m.closed) m.tally = clampVotes(m.tally, p);
+    }
+  }
+
+  function motionNumbers() {
+    const order = new Map(state.agenda.map((a, i) => [a.id, i]));
+    const list = state.motions.map((m, i) => ({ m, i })).sort((x, y) => {
+      const ax = order.has(x.m.itemId) ? order.get(x.m.itemId) : Infinity;
+      const ay = order.has(y.m.itemId) ? order.get(y.m.itemId) : Infinity;
+      return ax === ay ? x.i - y.i : ax - ay;
+    });
+    return new Map(list.map((e, n) => [e.m.id, n + 1]));
+  }
+
+  function dropFromFloor(id) {
+    const f = state.floor;
+    f.queue = f.queue.filter(q => q !== id);
+    if (f.speakerId === id) { f.speakerId = null; f.speakerStartedAt = null; }
+  }
+
+  function commit(opts) {
+    enforceCaps();
+    save();
+    render(opts);
+  }
+
+  // ---------- Example ----------
+  function loadExample() {
+    const names = ['Amara Osei', 'Ben Whitfield', 'Chloe Marchetti', 'Dev Raman', 'Elin Sorensen', 'Felix Okafor'];
+    const ms = names.map((n, i) => ({ id: uid(), name: n, present: i !== 4 }));
+    const items = [
+      { id: uid(), title: 'Approve minutes of the last meeting', status: 'Open', notes: '' },
+      { id: uid(), title: 'Roof repair quotes for Block B', status: 'Open', notes: 'Two quotes received. Both include a 10-year warranty.' },
+      { id: uid(), title: 'Shared garden rota for spring', status: 'Open', notes: '' }
+    ];
+    const archive = state.archive;
+    state = defaultState();
+    state.archive = archive;
+    state.council.name = 'Maple Yard Housing Co-op Board';
+    state.council.members = ms;
+    state.agenda = items;
+    state.currentItemId = items[0].id;
+    state.tab = 'council';
+    commit();
+  }
+
+  // ---------- Header / quorum ----------
+  function renderChrome() {
+    document.getElementById('hdrName').textContent = state.council.name || 'Untitled council';
+    const q = quorumInfo();
+    const wrap = document.getElementById('quorumWrap');
+    wrap.className = 'quorum-wrap ' + (q.met ? 'met' : 'not');
+    wrap.replaceChildren(h('div', { class: 'quorum', id: 'quorumBadge' }, h('span', { class: 'quorum-mark', 'aria-hidden': 'true' }), h('span', { text: quorumText(q) })));
+    document.getElementById('storageNote').hidden = storageOk;
+
+    const tabs = document.getElementById('tabs');
+    tabs.replaceChildren(...TABS.map(t => h('button', {
+      type: 'button', role: 'tab', id: 'tab-' + t.id, 'data-k': 'tab-' + t.id,
+      'aria-selected': state.tab === t.id ? 'true' : 'false', 'aria-controls': 'main',
+      onclick: () => { state.tab = t.id; confirmNewMeeting = false; minutesMsg = ''; commit(); window.scrollTo(0, 0); }
+    }, h('span', { class: 'glyph g-' + t.id, 'aria-hidden': 'true' }), t.label)));
+  }
+
+  // ---------- Council ----------
+  function renderCouncil() {
+    const c = state.council;
+    const out = [h('h2', { class: 'screen' }, 'Council')];
+
+    if (!members().length) {
+      out.push(h('div', { class: 'empty' },
+        h('p', null, 'Add your members below, or load a sample housing co-op board to try things out.'),
+        h('button', { class: 'btn dark', type: 'button', id: 'loadExample', onclick: loadExample }, 'Load example')));
+    }
+
+    out.push(h('label', { class: 'field', for: 'councilName' }, 'Council name'));
+    out.push(h('input', {
+      type: 'text', id: 'councilName', value: c.name, placeholder: 'e.g. Residents board', maxlength: 80, autocomplete: 'off',
+      oninput: (e) => { c.name = e.target.value; save(); document.getElementById('hdrName').textContent = c.name || 'Untitled council'; }
+    }));
+
+    out.push(h('h3', null, 'Members (' + members().length + ')'));
+    if (members().length) {
+      out.push(h('ul', { class: 'list', id: 'memberList' }, members().map(m => h('li', null,
+        h('div', { class: 'member' + (m.present ? '' : ' absent') },
+          h('button', {
+            type: 'button', class: 'presence', 'aria-pressed': m.present ? 'true' : 'false', 'data-k': 'pres-' + m.id,
+            'aria-label': (m.name || 'Member') + ': ' + (m.present ? 'present' : 'absent') + '. Tap to change.',
+            onclick: () => { m.present = !m.present; if (!m.present) dropFromFloor(m.id); commit(); }
+          }, m.present ? 'Present' : 'Absent'),
+          h('input', {
+            type: 'text', value: m.name, 'aria-label': 'Member name', maxlength: 60,
+            onchange: (e) => { m.name = e.target.value.trim() || m.name; commit(); }
+          }),
+          h('button', {
+            type: 'button', class: 'btn icon', 'aria-label': 'Remove ' + (m.name || 'member'),
+            onclick: () => removeMember(m.id)
+          }, '×'))))));
+    } else {
+      out.push(h('p', { class: 'hint' }, 'No members yet.'));
+    }
+
+    const nameInput = h('input', { type: 'text', id: 'newMember', placeholder: 'Member name', maxlength: 60, autocomplete: 'off', 'aria-label': 'New member name' });
+    const add = () => {
+      const v = nameInput.value.trim();
+      if (!v) { nameInput.focus(); return; }
+      if (members().length >= 25) return;
+      members().push({ id: uid(), name: v, present: true });
+      commit({ focus: 'newMember' });
+    };
+    nameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
+    out.push(h('div', { class: 'row', style: 'margin-top:12px' },
+      h('div', { class: 'grow' }, nameInput),
+      h('button', { type: 'button', class: 'btn primary', id: 'addMember', onclick: add, disabled: members().length >= 25 }, 'Add member')));
+    if (members().length >= 25) out.push(h('p', { class: 'hint' }, 'A council can have up to 25 members.'));
+    else if (members().length && members().length < 3) out.push(h('p', { class: 'hint' }, 'Councils usually have at least 3 members.'));
+
+    if (members().length) {
+      out.push(h('div', { class: 'row', style: 'margin-top:10px' },
+        h('button', { type: 'button', class: 'btn small', onclick: () => { members().forEach(m => m.present = true); commit(); } }, 'Mark all present'),
+        h('button', { type: 'button', class: 'btn small', onclick: () => { members().forEach(m => { m.present = false; dropFromFloor(m.id); }); commit(); } }, 'Mark all absent')));
+    }
+
+    out.push(h('h3', null, 'Quorum'));
+    out.push(h('div', { class: 'seg', role: 'group', 'aria-label': 'Quorum rule' },
+      h('button', { type: 'button', id: 'qMajority', 'data-k': 'qMajority', 'aria-pressed': c.quorumMode !== 'custom' ? 'true' : 'false', onclick: () => { c.quorumMode = 'majority'; commit(); } }, 'More than half'),
+      h('button', { type: 'button', id: 'qCustom', 'data-k': 'qCustom', 'aria-pressed': c.quorumMode === 'custom' ? 'true' : 'false', onclick: () => { c.quorumMode = 'custom'; c.quorumCustom = Math.max(1, toCount(c.quorumCustom)); commit(); } }, 'Custom number')));
+    if (c.quorumMode === 'custom') {
+      out.push(h('label', { class: 'field', for: 'quorumCustom' }, 'Members needed present'));
+      out.push(h('input', {
+        type: 'number', id: 'quorumCustom', min: 1, max: 25, inputmode: 'numeric', value: c.quorumCustom,
+        onchange: (e) => { c.quorumCustom = Math.max(1, Math.min(25, toCount(e.target.value) || 1)); commit(); }
+      }));
+      if (c.quorumCustom > members().length && members().length) out.push(h('p', { class: 'warn' }, 'This is more than the number of members, so quorum can never be met.'));
+    } else {
+      out.push(h('p', { class: 'hint' }, 'Needs ' + (Math.floor(members().length / 2) + 1) + ' of ' + members().length + ' members present (more than half).'));
+    }
+
+    if (members().length) {
+      out.push(h('h3', null, 'Sample data'));
+      out.push(h('p', { class: 'hint' }, 'Replaces the current council and meeting. Archived minutes are kept.'));
+      out.push(h('button', { class: 'btn', type: 'button', id: 'loadExample', onclick: loadExample }, 'Load example'));
+    }
+    return out;
+  }
+
+  function removeMember(id) {
+    state.council.members = members().filter(m => m.id !== id);
+    state.floor.queue = state.floor.queue.filter(q => q !== id);
+    if (state.floor.speakerId === id) { state.floor.speakerId = null; state.floor.speakerStartedAt = null; }
+    commit();
+  }
+
+  // ---------- Agenda ----------
+  function renderAgenda() {
+    const out = [h('h2', { class: 'screen' }, 'Agenda')];
+    if (!state.agenda.length) {
+      out.push(h('div', { class: 'empty' }, h('p', null, 'No agenda items yet. Add the first item below.')));
+    } else {
+      out.push(h('p', { class: 'hint lead' }, 'Tap an item to make it the current item. Motions are filed under the current item.'));
+      out.push(h('ol', { class: 'list', id: 'agendaList' }, state.agenda.map((a, i) => renderAgendaItem(a, i))));
+    }
+    const input = h('input', { type: 'text', id: 'newItem', placeholder: 'Item title', maxlength: 120, autocomplete: 'off', 'aria-label': 'New agenda item title' });
+    const add = () => {
+      const v = input.value.trim();
+      if (!v) { input.focus(); return; }
+      const item = { id: uid(), title: v, status: 'Open', notes: '' };
+      state.agenda.push(item);
+      if (!state.currentItemId) state.currentItemId = item.id;
+      commit({ focus: 'newItem' });
+    };
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
+    out.push(h('div', { class: 'row', style: 'margin-top:14px' }, h('div', { class: 'grow' }, input), h('button', { type: 'button', class: 'btn primary', id: 'addItem', onclick: add }, 'Add item')));
+    return out;
+  }
+
+  function renderAgendaItem(a, i) {
+    const isCur = a.id === state.currentItemId;
+    const n = state.agenda.length;
+    const motionCount = state.motions.filter(m => m.itemId === a.id).length;
+    const move = (d) => {
+      const j = i + d;
+      if (j < 0 || j >= n) return;
+      const arr = state.agenda;
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+      commit({ focus: (d < 0 ? 'up-' : 'down-') + a.id });
+    };
+    const li = h('li', { class: 'item' + (isCur ? ' current' : '') },
+      h('div', { class: 'item-head' },
+        h('button', {
+          type: 'button', class: 'item-select', 'data-k': 'sel-' + a.id, 'aria-current': isCur ? 'true' : null,
+          onclick: () => { state.currentItemId = a.id; commit({ focus: 'sel-' + a.id }); }
+        },
+          h('span', { class: 'item-title' }, (i + 1) + '. ' + (a.title || 'Untitled item')),
+          h('span', { class: 'item-meta' },
+            h('span', { class: 'status ' + a.status }, a.status),
+            isCur ? h('span', { class: 'current-tag' }, 'Current item') : null,
+            motionCount ? h('span', null, motionCount + (motionCount === 1 ? ' motion' : ' motions')) : null)),
+        h('div', { class: 'item-order' },
+          h('button', { type: 'button', class: 'btn icon', 'data-k': 'up-' + a.id, 'aria-label': 'Move "' + a.title + '" up', disabled: i === 0, onclick: () => move(-1) }, '▲'),
+          h('button', { type: 'button', class: 'btn icon', 'data-k': 'down-' + a.id, 'aria-label': 'Move "' + a.title + '" down', disabled: i === n - 1, onclick: () => move(1) }, '▼'))));
+
+    if (isCur) {
+      const body = h('div', { class: 'item-body' });
+      if (editingItemTitle === a.id) {
+        const t = h('input', { type: 'text', value: a.title, maxlength: 120, id: 'editTitle-' + a.id, 'aria-label': 'Item title' });
+        const saveTitle = () => { const v = t.value.trim(); if (v) a.title = v; editingItemTitle = null; commit(); };
+        t.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); saveTitle(); } });
+        body.appendChild(h('div', { class: 'row' }, h('div', { class: 'grow' }, t), h('button', { type: 'button', class: 'btn dark', onclick: saveTitle }, 'Save'),
+          h('button', { type: 'button', class: 'btn', onclick: () => { editingItemTitle = null; commit(); } }, 'Cancel')));
+      }
+      body.appendChild(h('label', { class: 'field', id: 'st-' + a.id }, 'Status'));
+      body.appendChild(h('div', { class: 'seg', role: 'group', 'aria-labelledby': 'st-' + a.id }, STATUSES.map(s => h('button', {
+        type: 'button', 'aria-pressed': a.status === s ? 'true' : 'false', 'data-k': 'status-' + a.id + '-' + s,
+        onclick: () => { a.status = s; commit({ focus: 'status-' + a.id + '-' + s }); }
+      }, s))));
+      body.appendChild(h('label', { class: 'field', for: 'notes-' + a.id }, 'Notes'));
+      body.appendChild(h('textarea', {
+        id: 'notes-' + a.id, placeholder: 'Points raised, decisions, actions', value: a.notes,
+        oninput: (e) => { a.notes = e.target.value; save(); }
+      }));
+      body.appendChild(h('div', { class: 'row', style: 'margin-top:10px' },
+        editingItemTitle === a.id ? null : h('button', { type: 'button', class: 'btn small', onclick: () => { editingItemTitle = a.id; render({ focus: 'editTitle-' + a.id }); } }, 'Edit title'),
+        h('button', {
+          type: 'button', class: 'btn small', onclick: () => {
+            const msg = motionCount ? 'Delete this item and its ' + motionCount + ' motion(s)?' : 'Delete this item?';
+            if (!window.confirm(msg)) return;
+            state.agenda = state.agenda.filter(x => x.id !== a.id);
+            state.motions = state.motions.filter(m => m.itemId !== a.id);
+            if (state.currentItemId === a.id) state.currentItemId = state.agenda[0] ? state.agenda[0].id : null;
+            commit();
+          }
+        }, 'Delete item')));
+      li.appendChild(body);
+    }
+    return li;
+  }
+
+  // ---------- Floor ----------
+  function renderFloor() {
+    const f = state.floor;
+    const out = [h('h2', { class: 'screen' }, 'Floor')];
+    const speaker = f.speakerId ? memberById(f.speakerId) : null;
+
+    const box = h('div', { class: 'speaker', id: 'speakerBox' },
+      h('div', { class: 'speaker-label' }, 'Speaking now'),
+      h('div', { class: 'speaker-name', id: 'speakerName' }, speaker ? (speaker.name || 'Unnamed member') : 'No one'));
+    if (speaker && f.timerMin > 0) {
+      box.appendChild(h('div', { class: 'timer' }, h('span', { class: 'timer-num', id: 'timerNum', 'aria-live': 'off' }, ''), h('span', { id: 'timerOf', class: 'hint' }, 'of ' + f.timerMin + ' min')));
+      box.appendChild(h('div', { class: 'timer-bar', 'aria-hidden': 'true' }, h('div', { class: 'timer-fill', id: 'timerFill' })));
+    }
+    out.push(box);
+
+    out.push(h('div', { class: 'row' },
+      h('button', {
+        type: 'button', class: 'btn primary grow', id: 'nextSpeaker', 'data-k': 'nextSpeaker', disabled: !f.queue.length,
+        onclick: () => { f.speakerId = f.queue.shift() || null; f.speakerStartedAt = f.speakerId ? Date.now() : null; commit({ focus: 'nextSpeaker' }); }
+      }, 'Next speaker'),
+      speaker && f.timerMin > 0 ? h('button', { type: 'button', class: 'btn', onclick: () => { f.speakerStartedAt = Date.now(); commit(); } }, 'Restart timer') : null,
+      speaker ? h('button', { type: 'button', class: 'btn', onclick: () => { f.speakerId = null; f.speakerStartedAt = null; commit(); } }, 'Done') : null));
+
+    out.push(h('label', { class: 'field', id: 'timerLbl' }, 'Time per speaker'));
+    out.push(h('div', { class: 'seg', role: 'group', 'aria-labelledby': 'timerLbl' }, TIMER_OPTIONS.map(t => h('button', {
+      type: 'button', 'aria-pressed': f.timerMin === t ? 'true' : 'false', 'data-k': 'timer-' + t,
+      onclick: () => { f.timerMin = t; if (f.speakerId) f.speakerStartedAt = Date.now(); commit({ focus: 'timer-' + t }); }
+    }, t === 0 ? 'Off' : t + ' min'))));
+
+    out.push(h('h3', null, 'Queue (' + f.queue.length + ')'));
+    if (f.queue.length) {
+      out.push(h('ol', { class: 'list queue-list', id: 'queueList' }, f.queue.map((id, i) => h('li', null,
+        h('span', { class: 'queue-pos' }, String(i + 1)),
+        h('span', { class: 'queue-name' }, memberName(id)),
+        h('button', { type: 'button', class: 'btn icon', 'aria-label': 'Remove ' + memberName(id) + ' from queue', onclick: () => { f.queue.splice(i, 1); commit(); } }, '×')))));
+      out.push(h('button', { type: 'button', class: 'btn small', style: 'margin-top:10px', onclick: () => { f.queue = []; commit(); } }, 'Clear queue'));
+    } else {
+      out.push(h('p', { class: 'hint' }, 'The queue is empty. Tap a member below to add them.'));
+    }
+
+    out.push(h('h3', null, 'Add to queue'));
+    const pm = presentMembers();
+    if (!pm.length) {
+      out.push(h('p', { class: 'hint' }, 'No members are marked present. Mark attendance on the Council screen.'));
+    } else {
+      out.push(h('div', { class: 'chips', id: 'queueChips' }, pm.map(m => {
+        const inQ = f.queue.includes(m.id);
+        return h('button', {
+          type: 'button', class: 'chip', 'aria-pressed': inQ ? 'true' : 'false', 'data-k': 'chip-' + m.id,
+          'aria-label': (m.name || 'Member') + (inQ ? ', in queue. Tap to remove.' : '. Tap to add to queue.'),
+          onclick: () => { if (inQ) f.queue = f.queue.filter(x => x !== m.id); else f.queue.push(m.id); commit({ focus: 'chip-' + m.id }); }
+        }, m.name || 'Unnamed member');
+      })));
+    }
+    return out;
+  }
+
+  function tickTimer() {
+    const f = state.floor;
+    const num = document.getElementById('timerNum');
+    if (!num || !f.speakerId || !f.timerMin || !f.speakerStartedAt) return;
+    const total = f.timerMin * 60000;
+    const left = Math.max(0, total - (Date.now() - f.speakerStartedAt));
+    const secs = Math.ceil(left / 1000);
+    num.textContent = Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0');
+    const fill = document.getElementById('timerFill');
+    if (fill) fill.style.width = (left / total * 100).toFixed(2) + '%';
+    const box = document.getElementById('speakerBox');
+    if (box) {
+      const over = left <= 0;
+      box.classList.toggle('over', over);
+      const of = document.getElementById('timerOf');
+      if (of) of.textContent = over ? 'Time is up' : 'of ' + f.timerMin + ' min';
+    }
+  }
+
+  // ---------- Motions ----------
+  function renderMotions() {
+    const out = [h('h2', { class: 'screen' }, 'Motions')];
+    const item = currentItem();
+    const q = quorumInfo();
+    if (!item) {
+      out.push(h('div', { class: 'empty' },
+        h('p', null, 'Motions are filed under the current agenda item. Add an item, or tap one to make it current.'),
+        h('button', { type: 'button', class: 'btn dark', onclick: () => { state.tab = 'agenda'; commit(); } }, 'Go to agenda')));
+      return out;
+    }
+    out.push(h('p', { class: 'lead' }, 'Current item: ', h('strong', null, item.title || 'Untitled item')));
+
+    out.push(renderMotionForm(item));
+
+    const mine = state.motions.filter(m => m.itemId === item.id);
+    const others = state.motions.length - mine.length;
+    out.push(h('h3', null, 'Motions on this item (' + mine.length + ')'));
+    if (!q.met && mine.some(m => !m.closed)) {
+      out.push(h('div', { class: 'blocked', id: 'votingBlocked', role: 'note' },
+        h('p', null, 'Voting is paused: quorum is not met.'),
+        h('span', null, q.present + ' of ' + q.total + ' members present, ' + q.needed + ' needed. Mark more members present on the Council screen.')));
+    }
+    if (!mine.length) out.push(h('p', { class: 'hint' }, 'No motions yet on this item.'));
+    const nums = motionNumbers();
+    mine.slice().reverse().forEach(m => out.push(renderMotion(m, nums.get(m.id), q)));
+    if (others > 0) out.push(h('p', { class: 'others-note' }, others + (others === 1 ? ' motion is' : ' motions are') + ' filed under other items. All motions appear in the Minutes.'));
+    return out;
+  }
+
+  let draft = { text: '', proposerId: '', seconderId: '', rule: 'simple' };
+  let formOpen = null;
+  let formReset = false;
+  function renderMotionForm(item) {
+    const pm = presentMembers();
+    if (draft.proposerId && !pm.some(m => m.id === draft.proposerId)) draft.proposerId = '';
+    if (draft.seconderId && (!pm.some(m => m.id === draft.seconderId) || draft.seconderId === draft.proposerId)) draft.seconderId = '';
+    const isOpen = formOpen === null ? !state.motions.some(m => m.itemId === item.id) : formOpen;
+    const wrap = h('details', { class: 'motion', id: 'motionForm', 'data-item': item.id, open: isOpen ? true : null });
+    wrap.appendChild(h('summary', { class: 'motion-head', style: 'cursor:pointer;min-height:44px' }, h('span', null, 'New motion'), h('span', { 'aria-hidden': 'true' }, '+')));
+    const body = h('div', { class: 'motion-body' });
+    if (pm.length < 2) {
+      body.appendChild(h('p', { class: 'warn' }, 'A motion needs a proposer and a seconder, so at least 2 members must be present.'));
+    }
+    body.appendChild(h('label', { class: 'field', for: 'mText' }, 'Motion text'));
+    const ta = h('textarea', { id: 'mText', placeholder: 'That the board accepts the lower roof quote.', value: draft.text, maxlength: 600, oninput: (e) => { draft.text = e.target.value; updateCreateBtn(); } });
+    body.appendChild(ta);
+
+    body.appendChild(h('label', { class: 'field', for: 'mProposer' }, 'Proposer'));
+    const prop = h('select', { id: 'mProposer', onchange: (e) => { draft.proposerId = e.target.value; if (draft.seconderId === draft.proposerId) draft.seconderId = ''; render({ focus: 'mProposer' }); } },
+      h('option', { value: '' }, 'Choose a present member'),
+      pm.map(m => h('option', { value: m.id, selected: draft.proposerId === m.id }, m.name || 'Unnamed member')));
+    body.appendChild(prop);
+
+    body.appendChild(h('label', { class: 'field', for: 'mSeconder' }, 'Seconder'));
+    const sec = h('select', { id: 'mSeconder', onchange: (e) => { draft.seconderId = e.target.value; updateCreateBtn(); } },
+      h('option', { value: '' }, draft.proposerId ? 'Choose a different member' : 'Choose the proposer first'),
+      pm.filter(m => m.id !== draft.proposerId).map(m => h('option', { value: m.id, selected: draft.seconderId === m.id }, m.name || 'Unnamed member')));
+    sec.disabled = !draft.proposerId;
+    body.appendChild(sec);
+
+    body.appendChild(h('label', { class: 'field', for: 'mRule' }, 'Decision rule'));
+    body.appendChild(h('select', { id: 'mRule', onchange: (e) => { draft.rule = e.target.value; render({ focus: 'mRule' }); } },
+      Object.keys(RULES).map(k => h('option', { value: k, selected: draft.rule === k }, RULES[k].label))));
+    body.appendChild(h('p', { class: 'rule-text' }, RULES[draft.rule].wording));
+
+    const btn = h('button', {
+      type: 'button', class: 'btn primary wide', id: 'createMotion', onclick: () => {
+        if (!draftValid()) return;
+        const p = memberById(draft.proposerId), s = memberById(draft.seconderId);
+        const m = {
+          id: uid(), itemId: item.id, text: draft.text.trim(),
+          proposerId: p.id, proposerName: p.name, seconderId: s.id, seconderName: s.name,
+          rule: draft.rule, mode: 'tally', tally: { yes: 0, no: 0, abstain: 0 }, roll: {}, closed: false, final: null,
+          createdAt: new Date().toISOString()
+        };
+        state.motions.push(m);
+        draft = { text: '', proposerId: '', seconderId: '', rule: draft.rule };
+        formReset = true;
+        commit();
+      }
+    }, 'Create motion');
+    body.appendChild(h('div', { style: 'margin-top:14px' }, btn));
+    wrap.appendChild(body);
+    function updateCreateBtn() { btn.disabled = !draftValid(); }
+    updateCreateBtn();
+    return wrap;
+  }
+  function draftValid() {
+    const ids = presentIds();
+    return draft.text.trim().length > 0 && ids.includes(draft.proposerId) && ids.includes(draft.seconderId) && draft.proposerId !== draft.seconderId;
+  }
+
+  function renderMotion(m, num, q) {
+    const votes = motionVotes(m);
+    const present = motionPresent(m);
+    const total = voteTotal(votes);
+    const canVote = !m.closed && q.met;
+    const card = h('article', { class: 'motion', id: 'motion-' + m.id, 'data-motion': m.id });
+    card.appendChild(h('div', { class: 'motion-head' }, h('span', null, 'Motion ' + num), h('span', null, m.closed ? 'Vote closed' : 'Vote open')));
+    const b = h('div', { class: 'motion-body' });
+    b.appendChild(h('p', { class: 'motion-text' }, m.text));
+    b.appendChild(h('p', { class: 'motion-by' }, 'Proposed by ' + memberName(m.proposerId, m.proposerName) + ', seconded by ' + memberName(m.seconderId, m.seconderName)));
+
+    if (!m.closed) {
+      b.appendChild(h('label', { class: 'field', for: 'rule-' + m.id }, 'Decision rule'));
+      b.appendChild(h('select', { id: 'rule-' + m.id, onchange: (e) => { m.rule = e.target.value; commit({ focus: 'rule-' + m.id }); } },
+        Object.keys(RULES).map(k => h('option', { value: k, selected: m.rule === k }, RULES[k].label))));
+    }
+    b.appendChild(h('p', { class: 'rule-text' }, h('strong', null, RULES[m.rule].label + ': '), RULES[m.rule].wording));
+
+    if (!m.closed) {
+      b.appendChild(h('div', { class: 'seg', role: 'group', 'aria-label': 'Voting mode' },
+        h('button', { type: 'button', 'data-k': 'mode-tally-' + m.id, 'aria-pressed': m.mode === 'tally' ? 'true' : 'false', disabled: !canVote, onclick: () => { m.mode = 'tally'; commit({ focus: 'mode-tally-' + m.id }); } }, 'Tally'),
+        h('button', { type: 'button', 'data-k': 'mode-roll-' + m.id, 'aria-pressed': m.mode === 'roll' ? 'true' : 'false', disabled: !canVote, onclick: () => { m.mode = 'roll'; commit({ focus: 'mode-roll-' + m.id }); } }, 'Roll call')));
+
+      if (!q.met) {
+        b.appendChild(h('div', { class: 'blocked', role: 'note' }, h('p', null, 'Voting is disabled until quorum is met.'),
+          h('span', null, 'Needs ' + q.needed + ' present; ' + q.present + ' present now.')));
+      } else if (m.mode === 'tally') {
+        const row = (key, label) => h('div', { class: 'tally-row' },
+          h('span', { class: 'lbl', id: 'lbl-' + key + '-' + m.id }, label),
+          h('button', { type: 'button', class: 'btn icon', 'data-k': 'minus-' + key + '-' + m.id, 'aria-label': 'Remove one ' + label + ' vote', disabled: !canVote || votes[key] <= 0,
+            onclick: () => { m.tally = applyTallyChange(m.tally, key, -1, present); commit({ focus: 'minus-' + key + '-' + m.id }); } }, '−'),
+          h('span', { class: 'num', 'aria-labelledby': 'lbl-' + key + '-' + m.id, 'data-count': key }, String(votes[key])),
+          h('button', { type: 'button', class: 'btn icon dark', 'data-k': 'plus-' + key + '-' + m.id, 'aria-label': 'Add one ' + label + ' vote', disabled: !canVote || !canAddVote(votes, present),
+            onclick: () => { m.tally = applyTallyChange(m.tally, key, 1, present); commit({ focus: 'plus-' + key + '-' + m.id }); } }, '+'));
+        b.appendChild(h('div', { class: 'tally' }, row('yes', 'Yes'), row('no', 'No'), row('abstain', 'Abstain')));
+        if (total >= present) b.appendChild(h('p', { class: 'hint' }, 'All ' + present + ' present members have voted.'));
+      } else {
+        b.appendChild(h('ul', { class: 'list roll' }, presentMembers().map(pmem => h('li', null,
+          h('div', { class: 'who', id: 'who-' + m.id + '-' + pmem.id }, pmem.name || 'Unnamed member'),
+          h('div', { class: 'seg', role: 'group', 'aria-labelledby': 'who-' + m.id + '-' + pmem.id }, [['yes', 'Yes'], ['no', 'No'], ['abstain', 'Abstain']].map(([v, l]) => h('button', {
+            type: 'button', class: 'v-' + v, 'aria-pressed': m.roll[pmem.id] === v ? 'true' : 'false', disabled: !canVote,
+            'data-k': 'roll-' + m.id + '-' + pmem.id + '-' + v,
+            onclick: () => { if (m.roll[pmem.id] === v) delete m.roll[pmem.id]; else m.roll[pmem.id] = v; commit({ focus: 'roll-' + m.id + '-' + pmem.id + '-' + v }); }
+          }, l)))))));
+      }
+    }
+
+    b.appendChild(h('p', { class: 'counts-line', 'data-counts': m.id },
+      'Yes ' + votes.yes + ', No ' + votes.no + ', Abstain ' + votes.abstain + ' (' + total + ' of ' + present + ' present voted)'));
+
+    const carried = decideMotion(m.rule, votes, present);
+    const stampCls = 'stamp ' + (carried ? 'carried' : 'failed') + (m.closed ? '' : ' live') + (m.closed && freshStampId === m.id ? ' fresh' : '');
+    b.appendChild(h('div', { class: 'result' },
+      h('span', { class: stampCls, 'data-result': carried ? 'CARRIED' : 'FAILED', role: 'img', 'aria-label': (m.closed ? 'Result: ' : 'Current count: ') + (carried ? 'carried' : 'failed') }, carried ? 'Carried' : 'Failed'),
+      h('span', { class: 'result-note' }, m.closed ? 'Final result under ' + RULES[m.rule].label.toLowerCase() + '.' : 'If the vote closed now. Close the vote to record the result.')));
+
+    const actions = h('div', { class: 'row', style: 'margin-top:8px' });
+    if (!m.closed) {
+      actions.appendChild(h('button', {
+        type: 'button', class: 'btn dark grow', 'data-k': 'close-' + m.id, disabled: !q.met, onclick: () => {
+          const names = {};
+          presentMembers().forEach(pm => { names[pm.id] = pm.name || 'Unnamed member'; });
+          m.final = { votes: motionVotes(m), present: presentMembers().length, presentIds: presentIds(), names, closedAt: new Date().toISOString() };
+          m.closed = true; freshStampId = m.id; commit();
+        }
+      }, 'Close vote'));
+    } else {
+      actions.appendChild(h('button', { type: 'button', class: 'btn small', 'data-k': 'reopen-' + m.id, onclick: () => { m.closed = false; m.final = null; commit({ focus: 'close-' + m.id }); } }, 'Reopen vote'));
+    }
+    actions.appendChild(h('button', { type: 'button', class: 'btn small', onclick: () => {
+      if (!window.confirm('Delete this motion?')) return;
+      state.motions = state.motions.filter(x => x.id !== m.id); commit();
+    } }, 'Delete'));
+    b.appendChild(actions);
+    card.appendChild(b);
+    return card;
+  }
+
+  // ---------- Minutes ----------
+  function buildMinutes() {
+    const now = new Date().toISOString();
+    const L = [];
+    const name = state.council.name || 'Untitled council';
+    const q = quorumInfo();
+    L.push(name.toUpperCase());
+    L.push('Minutes of meeting');
+    L.push('Date: ' + fmtDate(state.meetingStart));
+    L.push('Meeting opened: ' + fmtTime(state.meetingStart));
+    L.push('Minutes generated: ' + fmtDate(now) + ', ' + fmtTime(now));
+    L.push('');
+    L.push('ATTENDANCE');
+    const pres = presentMembers().map(m => m.name || 'Unnamed member');
+    const abs = members().filter(m => !m.present).map(m => m.name || 'Unnamed member');
+    L.push('Present (' + pres.length + '): ' + (pres.join(', ') || 'none'));
+    L.push('Absent (' + abs.length + '): ' + (abs.join(', ') || 'none'));
+    L.push(quorumText(q));
+    L.push('');
+    L.push('AGENDA');
+    if (!state.agenda.length) L.push('No agenda items.');
+    let n = 0;
+    const numbers = motionNumbers();
+    state.agenda.forEach((a, i) => {
+      L.push('');
+      L.push((i + 1) + '. ' + (a.title || 'Untitled item') + ' [' + a.status + ']');
+      if (a.notes.trim()) {
+        L.push('   Notes:');
+        a.notes.trim().split(/\r?\n/).forEach(line => L.push('   ' + line));
+      }
+      state.motions.filter(m => m.itemId === a.id).forEach(m => {
+        n++;
+        const v = motionVotes(m), p = motionPresent(m);
+        const carried = decideMotion(m.rule, v, p);
+        L.push('   Motion ' + numbers.get(m.id) + ': ' + m.text);
+        L.push('     Proposed by: ' + memberName(m.proposerId, m.proposerName));
+        L.push('     Seconded by: ' + memberName(m.seconderId, m.seconderName));
+        L.push('     Votes: Yes ' + v.yes + ', No ' + v.no + ', Abstain ' + v.abstain + ' (' + p + ' present)' + (m.mode === 'roll' ? ', roll call' : ''));
+        if (m.mode === 'roll') {
+          const byVote = { yes: [], no: [], abstain: [] };
+          const ids = m.closed && m.final && m.final.presentIds ? m.final.presentIds : presentIds();
+          const saved = (m.closed && m.final && m.final.names) || {};
+          ids.forEach(id => { const x = m.roll[id]; if (x === 'yes' || x === 'no' || x === 'abstain') byVote[x].push(memberName(id, saved[id])); });
+          if (byVote.yes.length) L.push('       Yes: ' + byVote.yes.join(', '));
+          if (byVote.no.length) L.push('       No: ' + byVote.no.join(', '));
+          if (byVote.abstain.length) L.push('       Abstain: ' + byVote.abstain.join(', '));
+        }
+        L.push('     Rule: ' + RULES[m.rule].label + '. ' + RULES[m.rule].wording);
+        L.push('     Result: ' + (carried ? 'CARRIED' : 'FAILED') + (m.closed ? '' : ' (vote not closed; result based on current count)'));
+      });
+    });
+    L.push('');
+    L.push('Motions recorded: ' + n);
+    return L.join('\n');
+  }
+
+  function renderMinutes() {
+    const out = [h('h2', { class: 'screen' }, 'Minutes')];
+    const text = buildMinutes();
+    out.push(h('p', { class: 'hint lead' }, 'Written from the current meeting. They update as you go.'));
+    out.push(h('label', { class: 'field', for: 'meetingStart' }, 'Meeting date and start time'));
+    out.push(h('div', { class: 'row' },
+      h('input', { type: 'datetime-local', id: 'meetingStart', value: toLocalInput(state.meetingStart),
+        onchange: (e) => { const d = new Date(e.target.value); if (!isNaN(d)) { state.meetingStart = d.toISOString(); commit({ focus: 'meetingStart' }); } } }),
+      h('button', { type: 'button', class: 'btn small', id: 'meetingNow', onclick: () => { state.meetingStart = new Date().toISOString(); commit({ focus: 'meetingNow' }); } }, 'Set to now')));
+    out.push(h('div', { class: 'action-row' },
+      h('button', { type: 'button', class: 'btn primary', id: 'copyBtn', onclick: () => copyMinutes(text) }, 'Copy'),
+      h('button', { type: 'button', class: 'btn dark', id: 'downloadBtn', onclick: () => downloadMinutes(text) }, 'Download .txt')));
+    out.push(h('div', { class: 'status-msg', id: 'minutesMsg', role: 'status', 'aria-live': 'polite' }, minutesMsg));
+    out.push(h('textarea', { class: 'minutes', id: 'minutesText', readonly: true, 'aria-label': 'Minutes text', value: text }));
+
+    out.push(h('h3', null, 'New meeting'));
+    out.push(h('p', { class: 'hint' }, 'Saves these minutes to the archive, then clears the agenda, motions and speaker queue. Members stay.'));
+    if (!confirmNewMeeting) {
+      out.push(h('button', { type: 'button', class: 'btn', id: 'newMeeting', onclick: () => { confirmNewMeeting = true; render({ focus: 'confirmNew' }); } }, 'New meeting'));
+    } else {
+      out.push(h('div', { class: 'row' },
+        h('button', { type: 'button', class: 'btn primary', id: 'confirmNew', onclick: () => newMeeting(text) }, 'Archive and start new'),
+        h('button', { type: 'button', class: 'btn', onclick: () => { confirmNewMeeting = false; render(); } }, 'Cancel')));
+    }
+
+    out.push(h('h3', null, 'Archive (' + state.archive.length + ' of 10)'));
+    if (!state.archive.length) out.push(h('p', { class: 'hint' }, 'Archived minutes appear here. The last 10 are kept.'));
+    else out.push(h('ul', { class: 'list archive', id: 'archiveList' }, state.archive.map(a => h('li', null,
+      h('details', null,
+        h('summary', null, a.title + ', ' + fmtDate(a.date) + ' ' + fmtTime(a.date)),
+        h('pre', { class: 'minutes' }, a.text),
+        h('button', { type: 'button', class: 'btn small', onclick: () => downloadMinutes(a.text, a.title, a.date) }, 'Download .txt'))))));
+    return out;
+  }
+
+  function setMinutesMsg(t) {
+    minutesMsg = t;
+    const el = document.getElementById('minutesMsg');
+    if (el) el.textContent = t;
+  }
+
+  function copyMinutes(text) {
+    const fallback = () => {
+      const ta = document.getElementById('minutesText');
+      if (!ta) return;
+      ta.focus(); ta.select();
+      try { ta.setSelectionRange(0, ta.value.length); } catch (e) { /* ignore */ }
+      let ok = false;
+      try { ok = document.execCommand && document.execCommand('copy'); } catch (e) { ok = false; }
+      setMinutesMsg(ok ? 'Minutes copied.' : 'Text selected. Use your device’s Copy command.');
+    };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext !== false) {
+        navigator.clipboard.writeText(text).then(() => setMinutesMsg('Minutes copied.'), fallback);
+      } else fallback();
+    } catch (e) { fallback(); }
+  }
+
+  function safeFile(s) { return (s || 'council').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'council'; }
+  function downloadMinutes(text, title, date) {
+    try {
+      const d = new Date(date || state.meetingStart);
+      const stamp = isNaN(d) ? 'meeting' : d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = h('a', { href: url, download: 'minutes-' + safeFile(title || state.council.name) + '-' + stamp + '.txt' });
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      setMinutesMsg('Download started.');
+    } catch (e) {
+      setMinutesMsg('Download isn’t available here. Use Copy instead.');
+    }
+  }
+
+  function newMeeting(text) {
+    state.archive.unshift({ id: uid(), title: state.council.name || 'Untitled council', date: state.meetingStart, text });
+    state.archive = state.archive.slice(0, 10);
+    state.agenda = [];
+    state.motions = [];
+    state.currentItemId = null;
+    state.floor.queue = [];
+    state.floor.speakerId = null;
+    state.floor.speakerStartedAt = null;
+    state.meetingStart = new Date().toISOString();
+    confirmNewMeeting = false;
+    minutesMsg = 'Minutes archived. New meeting started.';
+    commit();
+  }
+
+  // ---------- About ----------
+  function openAbout() {
+    const sheet = document.getElementById('sheet');
+    const close = () => { sheet.hidden = true; sheet.replaceChildren(); document.getElementById('aboutBtn').focus(); };
+    const back = h('div', { class: 'sheet-back', onclick: (e) => { if (e.target === back) close(); } },
+      h('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'aboutTitle' },
+        h('h2', { id: 'aboutTitle' }, 'About'),
+        h('p', { id: 'aboutText' }, '“Soviet” comes from the Russian sovet, meaning “council”. This tool is for any council.'),
+        h('button', { type: 'button', class: 'btn dark wide', id: 'aboutClose', onclick: close }, 'Close')));
+    back.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    sheet.replaceChildren(back);
+    sheet.hidden = false;
+    document.getElementById('aboutClose').focus();
+  }
+
+  // ---------- Render ----------
+  function render(opts) {
+    const active = document.activeElement;
+    const focusKey = (opts && opts.focus) || (active && active.dataset ? active.dataset.k : null);
+    const form = document.getElementById('motionForm');
+    if (form && !formReset && form.dataset.item === String(state.currentItemId)) formOpen = form.open;
+    else if (!form || formReset) formOpen = null;
+    formReset = false;
+    renderChrome();
+    const main = document.getElementById('main');
+    const views = { council: renderCouncil, agenda: renderAgenda, floor: renderFloor, motions: renderMotions, minutes: renderMinutes };
+    main.setAttribute('aria-labelledby', 'tab-' + state.tab);
+    main.replaceChildren(...views[state.tab]());
+    freshStampId = null;
+    tickTimer();
+    if (focusKey) {
+      const el = document.getElementById(focusKey) || document.querySelector('[data-k="' + (window.CSS && CSS.escape ? CSS.escape(focusKey) : focusKey) + '"]');
+      if (el && !el.disabled) { try { el.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+    }
+  }
+
+  document.getElementById('aboutBtn').addEventListener('click', openAbout);
+  setInterval(tickTimer, 250);
+  enforceCaps();
+  save();
+  render();
+})();
+</script>
+</body>
+</html>
